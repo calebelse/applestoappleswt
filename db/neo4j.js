@@ -37,6 +37,24 @@ async function ensureSchema() {
     await session.run(
       'CREATE CONSTRAINT user_username_unique IF NOT EXISTS FOR (user:User) REQUIRE user.username IS UNIQUE'
     );
+    await session.run(
+      'CREATE CONSTRAINT game_id_unique IF NOT EXISTS FOR (game:Game) REQUIRE game.id IS UNIQUE'
+    );
+    await session.run(
+      'CREATE CONSTRAINT card_template_type_name_unique IF NOT EXISTS FOR (card:CardTemplate) REQUIRE (card.type, card.name) IS UNIQUE'
+    );
+    await session.run(
+      'CREATE CONSTRAINT game_round_number_unique IF NOT EXISTS FOR (round:GameRound) REQUIRE (round.gameId, round.number) IS UNIQUE'
+    );
+    await session.run(
+      'CREATE CONSTRAINT game_round_resolution_unique IF NOT EXISTS FOR (resolution:GameRoundResolution) REQUIRE (resolution.gameId, resolution.round) IS UNIQUE'
+    );
+    await session.run(
+      'CREATE CONSTRAINT game_submission_player_unique IF NOT EXISTS FOR (submission:GameSubmission) REQUIRE (submission.gameId, submission.round, submission.playerId) IS UNIQUE'
+    );
+    await session.run(
+      'CREATE CONSTRAINT game_card_id_unique IF NOT EXISTS FOR (card:GameCard) REQUIRE card.id IS UNIQUE'
+    );
   } finally {
     await session.close();
   }

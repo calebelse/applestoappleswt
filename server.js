@@ -5,6 +5,8 @@ const session = require('express-session');
 const path = require('path');
 const { randomBytes } = require('crypto');
 const gamesRouter = require('./routes/games');
+const gameplayRouter = require('./routes/gameplay');
+const setupRouter = require('./routes/setup');
 const usersRouter = require('./routes/users');
 const {
   closeDriver,
@@ -41,7 +43,9 @@ app.use(
   })
 );
 app.use('/api/games', gamesRouter);
+app.use('/api/setup', setupRouter);
 app.use('/api', usersRouter);
+app.use('/game', gameplayRouter);
 
 app.get('/', (req, res) => {
   res.render('index', {
@@ -61,11 +65,20 @@ app.get('/setup', (req, res) => {
   if (!req.session.user) {
     return res.redirect('/');
   }
-  res.render('setup', { username: req.session.user.username });
+  const error =
+    req.query.error === 'invalid-game-id'
+      ? 'Enter a valid game ID.'
+      : req.query.error === 'game-not-found'
+        ? 'No game was found with that ID.'
+        : undefined;
+  res.render('setup', {
+    username: req.session.user.username,
+    error,
+  });
 });
 
 app.get('/game', (req, res) => {
-  res.render('game');
+  res.redirect(req.session.user ? '/setup' : '/');
 });
 
 app.get('/master', (req, res) => {

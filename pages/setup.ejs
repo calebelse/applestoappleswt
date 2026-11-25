@@ -9,7 +9,27 @@
     <main>
       <h1>Set up your game</h1>
       <p>Welcome, <%= username %>!</p>
-      <p>Game setup will go here.</p>
+      <% if (error) { %>
+        <p role="alert"><%= error %></p>
+      <% } %>
+      <form action="/api/setup/create" method="post">
+        <button type="submit">Create a new game</button>
+      </form>
+      <form action="/api/setup/join" method="post">
+        <div>
+          <label for="game-id">Game ID to join:</label>
+          <input
+            type="text"
+            id="game-id"
+            name="gameId"
+            maxlength="15"
+            pattern="([0-9]{12}|[0-9]{3}/[0-9]{3}/[0-9]{3}/[0-9]{3})"
+            placeholder="123/456/789/012"
+            title="Enter 12 digits, optionally grouped as 123/456/789/012."
+            required>
+        </div>
+        <button type="submit">Join game</button>
+      </form>
       <form action="/api/logout" method="post">
         <button type="submit">Log out</button>
       </form>

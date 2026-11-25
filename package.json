@@ -2,7 +2,8 @@
   "name": "applestoappleswt",
   "version": "1.0.0",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "generate:cards": "node scripts/generate-cards.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

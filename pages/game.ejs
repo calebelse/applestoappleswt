@@ -3,13 +3,122 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Play Apples to Apples</title>
+    <title><%= gameName %> - Apples to Apples</title>
   </head>
   <body>
     <main>
-      <h1>Game</h1>
-      <p>The game will go here.</p>
-      <a href="index.html">Back to home</a>
+      <h1><%= gameName %></h1>
+      <p>Game code: <strong><%= gameCode %></strong></p>
+      <p>Welcome, <%= username %>!</p>
+
+      <% if (error) { %>
+        <p role="alert"><%= error %></p>
+      <% } %>
+
+      <h2>Players</h2>
+      <ol>
+        <% players.forEach((player) => { %>
+          <li>
+            <%= player.name %>
+            <% if (game.status !== 'waiting') { %>
+              — <%= player.points || 0 %> points
+              <% if ((player.tripleTokens || 0) > 0) { %>
+                (<%= player.tripleTokens %> Triple or Nothing)
+              <% } %>
+            <% } %>
+            <% if (game.currentJudgePlayerId === player.id && game.status === 'in_progress') { %>
+              — Judge
+            <% } %>
+          </li>
+        <% }) %>
+      </ol>
+
+      <% if (lastRound) { %>
+        <p>Round <%= lastRound.number %>: <%= lastRound.winnerName %> won with “<%= lastRound.promptName %>” and earned <%= lastRound.pointsAwarded %> points.</p>
+      <% } %>
+
+      <% if (game.status === 'waiting') { %>
+        <h2>Waiting for players</h2>
+        <p>Share the game code above. At least two players are needed to start.</p>
+        <% if (isCreator) { %>
+          <% if (players.length >= 2) { %>
+            <form action="/game/<%= game.id %>/start" method="post">
+              <button type="submit">Start game</button>
+            </form>
+          <% } else { %>
+            <p>Start will be available when another player joins.</p>
+          <% } %>
+        <% } else { %>
+          <p>The game creator will start the game.</p>
+        <% } %>
+      <% } else if (game.status === 'in_progress' && round) { %>
+        <h2>Round <%= round.number %></h2>
+        <p>Green card: <strong><%= prompt.name %></strong></p>
+        <p><%= submissionCount %> of <%= expectedSubmissions %> red cards submitted.</p>
+
+        <% if (isJudge) { %>
+          <h3>Choose the winning red card</h3>
+          <% if (submissionCount === expectedSubmissions) { %>
+            <form action="/game/<%= game.id %>/resolve" method="post">
+              <% submissions.forEach((submission) => { %>
+                <div>
+                  <label>
+                    <input type="radio" name="submissionId" value="<%= submission.id %>" required>
+                    <%= submission.cardName %>
+                    <% if (submission.usedTriple) { %>
+                      (Triple or Nothing)
+                    <% } %>
+                  </label>
+                </div>
+              <% }) %>
+              <button type="submit">Pick winner</button>
+            </form>
+          <% } else { %>
+            <p>Wait for the other players to submit. Refresh this page to check.</p>
+          <% } %>
+        <% } else if (hasSubmitted) { %>
+          <p>Your red card is in. Wait for the judge to choose a winner.</p>
+        <% } else { %>
+          <h3>Play a red card</h3>
+          <form action="/game/<%= game.id %>/submit" method="post">
+            <% cards.forEach((card) => { %>
+              <div>
+                <label>
+                  <input type="radio" name="cardId" value="<%= card.id %>" required>
+                  <%= card.name %>
+                </label>
+              </div>
+            <% }) %>
+            <% if ((currentPlayer.tripleTokens || 0) > 0) { %>
+              <label>
+                <input type="checkbox" name="useTriple">
+                Use Triple or Nothing (spends one token; winning earns 3 points)
+              </label>
+            <% } %>
+            <button type="submit">Submit red card</button>
+          </form>
+        <% } %>
+
+        <% if (!isJudge && !hasSubmitted) { %>
+          <h3>Store</h3>
+          <p>Triple or Nothing costs 1 point. It is consumed when used; if you win that round, you earn 3 points instead of 1.</p>
+          <% if ((currentPlayer.points || 0) > 0) { %>
+            <form action="/game/<%= game.id %>/store/buy" method="post">
+              <button type="submit">Buy Triple or Nothing (1 point)</button>
+            </form>
+          <% } else { %>
+            <p>You need a point to buy this power-up.</p>
+          <% } %>
+        <% } %>
+      <% } else if (game.status === 'completed') { %>
+        <h2>Game over</h2>
+        <p><%= players.find((player) => player.userId === game.winnerUserId)?.name || 'A player' %> wins!</p>
+      <% } %>
+
+      <p><a href="/game/<%= game.id %>">Refresh game</a> | <a href="/setup">Game setup</a></p>
+      <form action="/api/logout" method="post">
+        <button type="submit">Log out</button>
+      </form>
     </main>
   </body>
 </html>
