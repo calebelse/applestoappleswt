@@ -1,0 +1,283 @@
+:root {
+  color-scheme: light;
+  --apples-green: #315b46;
+  --apples-red: #b94d48;
+  --apples-cream: #f6f7f2;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top left, rgba(49, 91, 70, 0.08), transparent 34rem),
+    var(--apples-cream);
+  color: #26332c;
+}
+
+.navbar-brand {
+  color: var(--apples-green);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.navbar-brand:hover {
+  color: var(--apples-red);
+}
+
+.auth-card {
+  max-width: 28rem;
+}
+
+.game-page {
+  max-width: 58rem;
+}
+
+.page-title {
+  color: var(--apples-green);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.game-code {
+  display: inline-block;
+  border: 1px dashed rgba(49, 91, 70, 0.45);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--apples-green);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.75rem;
+}
+
+.green-card {
+  --card-accent: var(--apples-green);
+  position: relative;
+  width: min(100%, 23rem);
+  min-height: 17rem;
+  margin-right: auto;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid rgba(49, 91, 70, 0.3);
+  border-top: 0.65rem solid var(--card-accent);
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(circle at 90% 12%, rgba(49, 91, 70, 0.12), transparent 5rem),
+    linear-gradient(145deg, #fff 0%, #f0f6f0 100%);
+  box-shadow:
+    0 1.2rem 2rem rgba(39, 62, 46, 0.14),
+    inset 0 0 0 0.35rem rgba(255, 255, 255, 0.75);
+}
+
+.green-card .card-body {
+  display: flex;
+  min-height: 16.35rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.green-card .card-body::before {
+  position: absolute;
+  top: 1.2rem;
+  content: "GREEN APPLE";
+  color: var(--card-accent);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.green-card .card-body::after {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.3rem solid rgba(49, 91, 70, 0.2);
+  border-radius: 50% 50% 48% 48%;
+  content: "";
+}
+
+.red-card {
+  --card-accent: var(--apples-red);
+  position: relative;
+  min-height: 13.5rem;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(185, 77, 72, 0.3);
+  border-top: 0.55rem solid var(--card-accent);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 90% 12%, rgba(185, 77, 72, 0.1), transparent 5rem),
+    linear-gradient(145deg, #fff 0%, #fff7f5 100%);
+  box-shadow:
+    0 0.5rem 1rem rgba(80, 46, 40, 0.1),
+    inset 0 0 0 0.3rem rgba(255, 255, 255, 0.8);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.red-card:hover {
+  transform: translateY(-0.2rem);
+  box-shadow: 0 0.8rem 1.4rem rgba(80, 46, 40, 0.16);
+}
+
+.red-card:focus-within,
+.red-card:has(input:checked) {
+  border-color: var(--card-accent);
+  box-shadow:
+    0 0 0 0.2rem rgba(185, 77, 72, 0.2),
+    0 0.8rem 1.4rem rgba(80, 46, 40, 0.14);
+}
+
+.red-card .card-body {
+  position: relative;
+  display: flex;
+  min-height: 12.85rem;
+  align-items: center;
+  justify-content: center;
+  padding: 2.4rem 1rem 1.25rem;
+}
+
+.red-card .form-check-input {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  accent-color: var(--card-accent);
+}
+
+.red-card .card-body > span {
+  width: 100%;
+  color: #382d2b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.red-card .badge {
+  display: inline-block;
+  margin: 0.5rem 0.15rem 0;
+  font-family: system-ui, sans-serif;
+  font-size: 0.68rem;
+}
+
+.red-card-hand {
+  row-gap: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .red-card {
+    transition: none;
+  }
+
+  .red-card:hover {
+    transform: none;
+  }
+}
+
+.store-section {
+  scroll-margin-top: 1rem;
+}
+
+.store-item {
+  border-color: rgba(49, 91, 70, 0.14);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(145deg, #fff 0%, #fbfcf9 100%);
+  box-shadow: 0 0.35rem 1rem rgba(39, 62, 46, 0.06);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.store-item:hover {
+  transform: translateY(-0.15rem);
+  border-color: rgba(49, 91, 70, 0.3);
+  box-shadow: 0 0.65rem 1.25rem rgba(39, 62, 46, 0.1);
+}
+
+.store-item .card-body {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.1rem;
+}
+
+.store-item-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.store-item-icon {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.store-item-icon-red {
+  background: #faedeb;
+  color: var(--apples-red);
+}
+
+.store-item-icon-green {
+  background: #eaf2ec;
+  color: var(--apples-green);
+}
+
+.store-item-icon-blue {
+  background: #edf1f8;
+  color: #536e9a;
+}
+
+.store-item-icon-purple {
+  background: #f2eef8;
+  color: #79639d;
+}
+
+.store-item .store-item-action {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.store-item .store-item-use {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-item {
+    transition: none;
+  }
+
+  .store-item:hover {
+    transform: none;
+  }
+}
+
+.btn-success {
+  --bs-btn-bg: var(--apples-green);
+  --bs-btn-border-color: var(--apples-green);
+  --bs-btn-hover-bg: #264735;
+  --bs-btn-hover-border-color: #264735;
+}
+
+.text-apples-green {
+  color: var(--apples-green);
+}

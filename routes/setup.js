@@ -41,6 +41,11 @@ router.use((req, res, next) => {
 });
 
 router.post('/create', async (req, res, next) => {
+  const gameMode = req.body?.gameMode || 'standard';
+  if (gameMode !== 'standard' && gameMode !== 'master') {
+    return res.redirect('/setup?error=invalid-game-mode');
+  }
+
   const playerId = randomUUID();
   const createdAt = new Date().toISOString();
   const { id: userId, username } = req.session.user;
@@ -58,6 +63,7 @@ router.post('/create', async (req, res, next) => {
               id: $gameId,
               name: $gameName,
               creatorUserId: $userId,
+              gameMode: $gameMode,
               nextPlayerOrder: 2,
               status: 'waiting',
               createdAt: $createdAt
@@ -76,6 +82,7 @@ router.post('/create', async (req, res, next) => {
               gameId,
               gameName: `${username}'s game`,
               createdAt,
+              gameMode,
               playerId,
               userId,
               username,

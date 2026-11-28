@@ -1,50 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Apples to Apples</title>
-  </head>
-  <body>
-    <main>
-      <h1>Apples to Apples with a Twist</h1>
+  <%- include('partials/head', { title: 'Apples to Apples' }) %>
+  <body class="d-flex align-items-center py-5">
+    <main class="container">
+      <div class="card auth-card border-0 shadow-sm mx-auto">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <p class="text-uppercase small fw-semibold text-apples-green mb-2">A little friendly competition</p>
+            <h1 class="page-title h2 mb-2">Apples to Apples</h1>
+            <p class="text-body-secondary mb-0">with a Twist</p>
+          </div>
       <% if (typeof registered !== 'undefined' && registered) { %>
-        <p role="status">Account created. You can now log in.</p>
+        <div class="alert alert-success" role="status">Account created. You can now log in.</div>
       <% } %>
       <% if (typeof error !== 'undefined') { %>
-        <p role="alert"><%= error %></p>
+        <div class="alert alert-danger" role="alert"><%= error %></div>
       <% } %>
-      <div>
-        <h2>login</h2>
         <form action="/api/login" method="post">
-          <div>
-            <label for="username">Username:</label>
+          <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
             <input
               type="text"
               id="username"
               name="username"
+              class="form-control"
               autocomplete="username"
               required>
           </div>
-          <div>
-            <label for="password">Password:</label>
+          <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
             <input
               type="password"
               id="password"
               name="password"
+              class="form-control"
               autocomplete="current-password"
               required>
           </div>
-          <button type="submit">Login</button>
+          <button class="btn btn-success w-100" type="submit">Log in</button>
         </form>
+        <p class="text-center text-body-secondary mt-4 mb-0">
+          New here? <a class="link-success fw-semibold" href="/register">Create an account</a>
+        </p>
+        </div>
       </div>
-    
-      <div>
-            <a href="/register">create account</a>
-            
-      </div>
-
-    
     </main>
   </body>
 </html>

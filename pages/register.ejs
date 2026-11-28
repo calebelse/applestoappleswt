@@ -1,44 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Create account</title>
-  </head>
-  <body>
-    <main>
-      <h1>Create account</h1>
+  <%- include('partials/head', { title: 'Create account' }) %>
+  <body class="d-flex align-items-center py-5">
+    <main class="container">
+      <div class="card auth-card border-0 shadow-sm mx-auto">
+        <div class="card-body p-4 p-md-5">
+          <p class="text-uppercase small fw-semibold text-apples-green mb-2">Join the table</p>
+          <h1 class="page-title h2 mb-4">Create account</h1>
       <% if (typeof error !== 'undefined') { %>
-        <p role="alert"><%= error %></p>
+        <div class="alert alert-danger" role="alert"><%= error %></div>
       <% } %>
       <form action="/api/register" method="post">
-        <div>
-          <label for="username">Username:</label>
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
           <input
             type="text"
             id="username"
             name="username"
+            class="form-control"
             minlength="3"
             maxlength="32"
             pattern="[A-Za-z0-9_-]+"
             autocomplete="username"
             value="<%= typeof username !== 'undefined' ? username : '' %>"
             required>
+          <div class="form-text">3–32 letters, numbers, underscores, or hyphens.</div>
         </div>
-        <div>
-          <label for="password">Password:</label>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
           <input
             type="password"
             id="password"
             name="password"
+            class="form-control"
             minlength="3"
             maxlength="20"
             autocomplete="new-password"
             required>
+          <div class="form-text">Use 3–20 characters.</div>
         </div>
-        <button type="submit">Create Account</button>
+        <button class="btn btn-success w-100" type="submit">Create account</button>
       </form>
-      <a href="/">Back to login</a>
+      <p class="text-center mt-4 mb-0"><a class="link-success" href="/">Back to log in</a></p>
+        </div>
+      </div>
     </main>
   </body>
 </html>

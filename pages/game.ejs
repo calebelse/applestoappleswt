@@ -1,124 +1,368 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= gameName %> - Apples to Apples</title>
-  </head>
+  <%- include('partials/head', { title: `${gameName} - Apples to Apples` }) %>
   <body>
-    <main>
-      <h1><%= gameName %></h1>
-      <p>Game code: <strong><%= gameCode %></strong></p>
-      <p>Welcome, <%= username %>!</p>
+    <nav class="navbar bg-white border-bottom">
+      <div class="container game-page">
+        <a class="navbar-brand" href="/setup">Apples to Apples</a>
+        <form action="/api/logout" method="post">
+          <button class="btn btn-outline-secondary btn-sm" type="submit">Log out</button>
+        </form>
+      </div>
+    </nav>
+    <main class="container game-page py-4 py-md-5">
+      <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+          <p class="text-uppercase small fw-semibold text-apples-green mb-2">Game table</p>
+          <h1 class="page-title h2 mb-2"><%= gameName %></h1>
+          <p class="mb-2">Game code <strong class="game-code"><%= gameCode %></strong></p>
+          <p class="text-body-secondary mb-0">Welcome, <%= username %>!</p>
+        </div>
+        <span class="badge rounded-pill <%= game.gameMode === 'master' ? 'text-bg-danger' : 'text-bg-success' %> fs-6 align-self-md-start">
+          <%= game.gameMode === 'master' ? 'Master mode' : 'Standard mode' %>
+        </span>
+      </header>
 
       <% if (error) { %>
-        <p role="alert"><%= error %></p>
+        <div class="alert alert-warning shadow-sm" role="alert"><%= error %></div>
       <% } %>
 
-      <h2>Players</h2>
-      <ol>
-        <% players.forEach((player) => { %>
-          <li>
-            <%= player.name %>
-            <% if (game.status !== 'waiting') { %>
-              — <%= player.points || 0 %> points
-              <% if ((player.tripleTokens || 0) > 0) { %>
-                (<%= player.tripleTokens %> Triple or Nothing)
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 pt-3 px-4">
+          <h2 class="h5 mb-0">Players <span class="badge text-bg-light"><%= players.length %></span></h2>
+        </div>
+        <ol class="list-group list-group-flush">
+          <% players.forEach((player) => { %>
+            <li class="list-group-item px-4 py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
+              <span class="fw-semibold">
+                <%= player.name %>
+                <% if (game.currentJudgePlayerId === player.id && game.status === 'in_progress') { %>
+                  <span class="badge text-bg-warning ms-1">Judge</span>
+                <% } %>
+                <% if (round?.skippedPlayerIds?.includes(player.id)) { %>
+                  <span class="badge text-bg-secondary ms-1">Sitting out</span>
+                <% } %>
+              </span>
+              <% if (game.status !== 'waiting') { %>
+                <span class="d-flex flex-wrap gap-2 align-items-center">
+                  <span class="badge text-bg-light"><%= player.points || 0 %> points</span>
+                  <span class="badge text-bg-light"><%= player.handSize || 7 %>-card hand</span>
+                  <% if ((player.tripleTokens || 0) > 0) { %>
+                    <span class="badge text-bg-info"><%= player.tripleTokens %> Triple or Nothing</span>
+                  <% } %>
+                  <% if ((player.reverseTokens || 0) > 0) { %>
+                    <span class="badge text-bg-primary"><%= player.reverseTokens %> Reverse</span>
+                  <% } %>
+                  <% if ((player.skipTokens || 0) > 0) { %>
+                    <span class="badge text-bg-secondary"><%= player.skipTokens %> Skip</span>
+                  <% } %>
+                </span>
               <% } %>
-            <% } %>
-            <% if (game.currentJudgePlayerId === player.id && game.status === 'in_progress') { %>
-              — Judge
-            <% } %>
-          </li>
-        <% }) %>
-      </ol>
+            </li>
+          <% }) %>
+        </ol>
+      </section>
 
       <% if (lastRound) { %>
-        <p>Round <%= lastRound.number %>: <%= lastRound.winnerName %> won with “<%= lastRound.promptName %>” and earned <%= lastRound.pointsAwarded %> points.</p>
+        <% if (lastRound.winnerName) { %>
+          <div class="alert alert-success" role="status">
+            Round <%= lastRound.number %>: <strong><%= lastRound.winnerName %></strong> won with “<%= lastRound.promptName %>” and earned <%= lastRound.pointsAwarded %> points.
+          </div>
+        <% } else { %>
+          <div class="alert alert-secondary" role="status">
+            Round <%= lastRound.number %> ended with no winner because all eligible players sat out.
+          </div>
+        <% } %>
       <% } %>
 
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4 p-md-5">
       <% if (game.status === 'waiting') { %>
-        <h2>Waiting for players</h2>
-        <p>Share the game code above. At least two players are needed to start.</p>
+        <span class="badge text-bg-warning mb-3">Waiting for players</span>
+        <h2 class="h4">Your table is almost ready</h2>
+        <p class="text-body-secondary">Share the game code above. At least two players are needed to start.</p>
         <% if (isCreator) { %>
           <% if (players.length >= 2) { %>
-            <form action="/game/<%= game.id %>/start" method="post">
-              <button type="submit">Start game</button>
+            <form action="/game/<%= game.id %>/start" method="post" class="mt-3">
+              <button class="btn btn-success" type="submit">Start game</button>
             </form>
           <% } else { %>
-            <p>Start will be available when another player joins.</p>
+            <p class="small text-body-secondary mb-0">Start will be available when another player joins.</p>
           <% } %>
         <% } else { %>
-          <p>The game creator will start the game.</p>
+          <p class="small text-body-secondary mb-0">The game creator will start the game.</p>
         <% } %>
       <% } else if (game.status === 'in_progress' && round) { %>
-        <h2>Round <%= round.number %></h2>
-        <p>Green card: <strong><%= prompt.name %></strong></p>
-        <p><%= submissionCount %> of <%= expectedSubmissions %> red cards submitted.</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <h2 class="h4 mb-0">Round <%= round.number %></h2>
+          <div class="text-end">
+            <p class="small text-body-secondary mb-1">Red cards played</p>
+            <span class="badge rounded-pill <%= submissionCount === expectedSubmissions ? 'text-bg-success' : 'text-bg-light' %>">
+              <%= submissionCount %> / <%= expectedSubmissions %>
+              <% if (submissionCount === expectedSubmissions) { %>
+                — all cards played
+              <% } %>
+            </span>
+          </div>
+        </div>
+        <div class="card green-card mb-4">
+          <div class="card-body">
+            <p class="small text-uppercase fw-semibold text-apples-green mb-1">Green card</p>
+            <p class="h4 mb-0"><%= prompt.name %></p>
+          </div>
+        </div>
 
         <% if (isJudge) { %>
-          <h3>Choose the winning red card</h3>
+          <h3 class="h5">Choose the winning red card</h3>
           <% if (submissionCount === expectedSubmissions) { %>
-            <form action="/game/<%= game.id %>/resolve" method="post">
-              <% submissions.forEach((submission) => { %>
-                <div>
-                  <label>
-                    <input type="radio" name="submissionId" value="<%= submission.id %>" required>
-                    <%= submission.cardName %>
-                    <% if (submission.usedTriple) { %>
-                      (Triple or Nothing)
-                    <% } %>
+            <% if (expectedSubmissions === 0) { %>
+              <p class="text-body-secondary">No eligible players submitted a card.</p>
+              <form action="/game/<%= game.id %>/resolve" method="post">
+                <button class="btn btn-outline-secondary" type="submit">End round without a winner</button>
+              </form>
+            <% } else { %>
+              <form action="/game/<%= game.id %>/resolve" method="post" class="mb-4">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                <% submissions.forEach((submission) => { %>
+                  <div class="col">
+                    <label class="card red-card h-100">
+                      <span class="card-body">
+                        <input class="form-check-input" type="radio" name="submissionId" value="<%= submission.id %>" required>
+                        <span><%= submission.cardName %></span>
+                      </span>
+                    </label>
+                  </div>
+                <% }) %>
+                </div>
+                <button class="btn btn-success mt-3" type="submit">Pick winner</button>
+              </form>
+            <% } %>
+          <% } else { %>
+            <p class="text-body-secondary mb-0">Wait for the other players to submit. Refresh this page to check.</p>
+          <% } %>
+        <% } else if (isSkipped) { %>
+          <div class="alert alert-secondary mb-0">You are sitting out this round.</div>
+        <% } else if (hasSubmitted) { %>
+          <div class="alert alert-info mb-0">Your red card is in. Wait for the judge to choose a winner.</div>
+        <% } else { %>
+          <h3 class="h5">Play a red card</h3>
+          <form action="/game/<%= game.id %>/submit" method="post" class="mb-4">
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-3 red-card-hand">
+              <% cards.forEach((card) => { %>
+                <div class="col">
+                  <label class="card red-card h-100">
+                    <span class="card-body">
+                      <input class="form-check-input" type="radio" name="cardId" value="<%= card.id %>" required>
+                      <span><%= card.name %></span>
+                    </span>
                   </label>
                 </div>
               <% }) %>
-              <button type="submit">Pick winner</button>
-            </form>
-          <% } else { %>
-            <p>Wait for the other players to submit. Refresh this page to check.</p>
-          <% } %>
-        <% } else if (hasSubmitted) { %>
-          <p>Your red card is in. Wait for the judge to choose a winner.</p>
-        <% } else { %>
-          <h3>Play a red card</h3>
-          <form action="/game/<%= game.id %>/submit" method="post">
-            <% cards.forEach((card) => { %>
-              <div>
-                <label>
-                  <input type="radio" name="cardId" value="<%= card.id %>" required>
-                  <%= card.name %>
+            </div>
+            <div class="mt-4">
+              <% if ((currentPlayer.tripleTokens || 0) > 0) { %>
+                <label class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" name="useTriple">
+                  <span class="form-check-label">Use Triple or Nothing (spends one token; winning earns 3 points)</span>
                 </label>
-              </div>
-            <% }) %>
-            <% if ((currentPlayer.tripleTokens || 0) > 0) { %>
-              <label>
-                <input type="checkbox" name="useTriple">
-                Use Triple or Nothing (spends one token; winning earns 3 points)
-              </label>
-            <% } %>
-            <button type="submit">Submit red card</button>
+              <% } %>
+              <% if (game.gameMode !== 'master' && (currentPlayer.reverseTokens || 0) > 0) { %>
+                <label class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" name="useReverse">
+                  <span class="form-check-label">Use Reverse (spends one token; reverses judge rotation direction for following rounds)</span>
+                </label>
+              <% } %>
+              <button class="btn btn-danger" type="submit">Submit red card</button>
+            </div>
           </form>
         <% } %>
 
-        <% if (!isJudge && !hasSubmitted) { %>
-          <h3>Store</h3>
-          <p>Triple or Nothing costs 1 point. It is consumed when used; if you win that round, you earn 3 points instead of 1.</p>
-          <% if ((currentPlayer.points || 0) > 0) { %>
-            <form action="/game/<%= game.id %>/store/buy" method="post">
-              <button type="submit">Buy Triple or Nothing (1 point)</button>
-            </form>
-          <% } else { %>
-            <p>You need a point to buy this power-up.</p>
-          <% } %>
+        <% if (game.status === 'in_progress') { %>
+          <section class="store-section mt-4 pt-4 border-top">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+              <div>
+                <h3 class="h5 mb-1">Store</h3>
+                <p class="small text-body-secondary mb-0">Spend points on power-ups and upgrades.</p>
+              </div>
+              <span class="badge rounded-pill text-bg-light"><%= currentPlayer.points || 0 %> points available</span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-sm-6 col-xl-4">
+                <article class="card store-item h-100">
+                  <div class="card-body">
+                    <div class="store-item-heading">
+                      <span class="store-item-icon store-item-icon-green" aria-hidden="true">★</span>
+                      <div>
+                        <h4 class="h6 mb-1">Win</h4>
+                        <span class="badge rounded-pill text-bg-light">10 points</span>
+                      </div>
+                    </div>
+                    <p class="small text-body-secondary">End the game immediately and make yourself the winner. The game otherwise continues until someone buys this.</p>
+                    <% if ((currentPlayer.points || 0) >= 10) { %>
+                      <form class="store-item-action" action="/game/<%= game.id %>/store/buy" method="post">
+                        <button class="btn btn-success w-100" type="submit" name="item" value="win">Buy the win</button>
+                      </form>
+                    <% } else { %>
+                      <p class="store-item-action small text-body-secondary mb-0">You need 10 points to buy the win.</p>
+                    <% } %>
+                  </div>
+                </article>
+              </div>
+
+              <% if (!isJudge && !hasSubmitted && !isSkipped) { %>
+                <div class="col-sm-6 col-xl-4">
+                  <article class="card store-item h-100">
+                    <div class="card-body">
+                      <div class="store-item-heading">
+                        <span class="store-item-icon store-item-icon-red" aria-hidden="true">×3</span>
+                        <div>
+                          <h4 class="h6 mb-1">Triple or Nothing</h4>
+                          <span class="badge rounded-pill text-bg-light">1 point</span>
+                        </div>
+                      </div>
+                      <p class="small text-body-secondary">If your card wins, earn 3 points instead of 1. The token is consumed either way.</p>
+                      <% if ((currentPlayer.points || 0) >= 1) { %>
+                        <form class="store-item-action" action="/game/<%= game.id %>/store/buy" method="post">
+                          <button class="btn btn-outline-success w-100" type="submit" name="item" value="triple">Buy Triple or Nothing</button>
+                        </form>
+                      <% } else { %>
+                        <p class="store-item-action small text-body-secondary mb-0">You need 1 point to buy this.</p>
+                      <% } %>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="col-sm-6 col-xl-4">
+                  <article class="card store-item h-100">
+                    <div class="card-body">
+                      <div class="store-item-heading">
+                        <span class="store-item-icon store-item-icon-green" aria-hidden="true">+1</span>
+                        <div>
+                          <h4 class="h6 mb-1">Hand-size upgrade</h4>
+                          <span class="badge rounded-pill text-bg-light">3 points</span>
+                        </div>
+                      </div>
+                      <p class="small text-body-secondary">Permanently increase your hand capacity by one card and draw it now.</p>
+                      <% if ((currentPlayer.points || 0) >= 3) { %>
+                        <form class="store-item-action" action="/game/<%= game.id %>/store/buy" method="post">
+                          <button class="btn btn-outline-success w-100" type="submit" name="item" value="hand-size">Increase hand size</button>
+                        </form>
+                      <% } else { %>
+                        <p class="store-item-action small text-body-secondary mb-0">You need 3 points to buy this.</p>
+                      <% } %>
+                    </div>
+                  </article>
+                </div>
+
+                <% if (game.gameMode !== 'master') { %>
+                  <div class="col-sm-6 col-xl-4">
+                    <article class="card store-item h-100">
+                      <div class="card-body">
+                        <div class="store-item-heading">
+                          <span class="store-item-icon store-item-icon-blue" aria-hidden="true">↶</span>
+                          <div>
+                            <h4 class="h6 mb-1">Reverse</h4>
+                            <span class="badge rounded-pill text-bg-light">2 points</span>
+                          </div>
+                        </div>
+                        <p class="small text-body-secondary">Use it with a card to reverse the judge rotation for following rounds.</p>
+                        <% if ((currentPlayer.points || 0) >= 2) { %>
+                          <form class="store-item-action" action="/game/<%= game.id %>/store/buy" method="post">
+                            <button class="btn btn-outline-success w-100" type="submit" name="item" value="reverse">Buy Reverse</button>
+                          </form>
+                        <% } else { %>
+                          <p class="store-item-action small text-body-secondary mb-0">You need 2 points to buy this.</p>
+                        <% } %>
+                      </div>
+                    </article>
+                  </div>
+                <% } %>
+              <% } %>
+
+              <% if (game.gameMode !== 'master' && !isSkipped) { %>
+                <div class="col-sm-6 col-xl-4">
+                  <article class="card store-item h-100">
+                    <div class="card-body">
+                      <div class="store-item-heading">
+                        <span class="store-item-icon store-item-icon-purple" aria-hidden="true">↷</span>
+                        <div>
+                          <h4 class="h6 mb-1">Skip</h4>
+                          <span class="badge rounded-pill text-bg-light">3 points</span>
+                        </div>
+                      </div>
+                      <p class="small text-body-secondary">Make another non-judge player sit out this round. Submitted cards are returned to their owners.</p>
+                      <% if ((currentPlayer.skipTokens || 0) > 0) { %>
+                        <form class="store-item-use" action="/game/<%= game.id %>/store/use-skip" method="post">
+                          <label class="form-label small mb-1" for="skip-target">Choose a player</label>
+                          <select class="form-select form-select-sm mb-2" id="skip-target" name="targetPlayerId" required>
+                            <option value="">Select player</option>
+                            <% players.filter((player) => player.id !== game.currentJudgePlayerId && player.id !== currentPlayer.id && !round.skippedPlayerIds?.includes(player.id)).forEach((player) => { %>
+                              <option value="<%= player.id %>">
+                                <%= player.name %><%= submissions.some((submission) => submission.playerId === player.id) ? ' (submitted)' : '' %>
+                              </option>
+                            <% }) %>
+                          </select>
+                          <button class="btn btn-outline-secondary btn-sm w-100" type="submit">Use Skip token</button>
+                        </form>
+                      <% } %>
+                      <% if ((currentPlayer.points || 0) >= 3) { %>
+                        <form class="store-item-action" action="/game/<%= game.id %>/store/buy" method="post">
+                          <button class="btn btn-outline-success w-100" type="submit" name="item" value="skip">Buy Skip</button>
+                        </form>
+                      <% } else if (!(currentPlayer.skipTokens > 0)) { %>
+                        <p class="store-item-action small text-body-secondary mb-0">You need 3 points to buy this.</p>
+                      <% } %>
+                    </div>
+                  </article>
+                </div>
+              <% } %>
+
+              <% if (!isJudge && !hasSubmitted && !isSkipped) { %>
+                <div class="col-sm-6 col-xl-4">
+                  <article class="card store-item h-100">
+                    <div class="card-body">
+                      <div class="store-item-heading">
+                        <span class="store-item-icon store-item-icon-red" aria-hidden="true">✎</span>
+                        <div>
+                          <h4 class="h6 mb-1">Custom card</h4>
+                          <span class="badge rounded-pill text-bg-light">5 points</span>
+                        </div>
+                      </div>
+                      <p class="small text-body-secondary">Add a card to the shared library. Red cards go into your hand; green cards become this game’s next prompt.</p>
+                      <% if ((currentPlayer.points || 0) >= 5) { %>
+                        <form class="store-item-action" action="/game/<%= game.id %>/store/create-card" method="post">
+                          <label class="form-label small mb-1" for="custom-card-type">Card color</label>
+                          <select class="form-select form-select-sm mb-2" id="custom-card-type" name="cardType" required>
+                            <option value="red">Red — add to my hand</option>
+                            <option value="green">Green — next prompt</option>
+                          </select>
+                          <label class="form-label small mb-1" for="custom-card-name">Card text</label>
+                          <input class="form-control form-control-sm mb-2" type="text" id="custom-card-name" name="cardName" maxlength="160" required>
+                          <button class="btn btn-outline-success w-100" type="submit">Create custom card</button>
+                        </form>
+                      <% } else { %>
+                        <p class="store-item-action small text-body-secondary mb-0">You need 5 points to create a custom card.</p>
+                      <% } %>
+                    </div>
+                  </article>
+                </div>
+              <% } %>
+            </div>
+          </section>
         <% } %>
       <% } else if (game.status === 'completed') { %>
-        <h2>Game over</h2>
-        <p><%= players.find((player) => player.userId === game.winnerUserId)?.name || 'A player' %> wins!</p>
+        <span class="badge text-bg-success mb-3">Game complete</span>
+        <h2 class="h3">Game over</h2>
+        <p class="lead"><strong><%= players.find((player) => player.userId === game.winnerUserId)?.name || 'A player' %></strong> wins!</p>
       <% } %>
+        </div>
+      </section>
 
-      <p><a href="/game/<%= game.id %>">Refresh game</a> | <a href="/setup">Game setup</a></p>
-      <form action="/api/logout" method="post">
-        <button type="submit">Log out</button>
-      </form>
+      <div class="d-flex flex-wrap gap-3 pb-3">
+        <a class="btn btn-outline-success" href="/game/<%= game.id %>">Refresh game</a>
+        <a class="btn btn-link link-secondary" href="/setup">Game setup</a>
+      </div>
     </main>
   </body>
 </html>

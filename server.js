@@ -26,6 +26,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'pages'));
 
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(
@@ -68,9 +69,11 @@ app.get('/setup', (req, res) => {
   const error =
     req.query.error === 'invalid-game-id'
       ? 'Enter a valid game ID.'
-      : req.query.error === 'game-not-found'
-        ? 'No game was found with that ID.'
-        : undefined;
+      : req.query.error === 'invalid-game-mode'
+        ? 'Choose a valid game mode.'
+        : req.query.error === 'game-not-found'
+          ? 'No game was found with that ID.'
+          : undefined;
   res.render('setup', {
     username: req.session.user.username,
     error,

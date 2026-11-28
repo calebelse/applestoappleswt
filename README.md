@@ -52,11 +52,16 @@ generated deck is capped at 144 cards of each type.
 The EJS page templates are in `pages/`. Account registration creates a `User`
 node with a scrypt password hash. The server creates a uniqueness constraint
 for usernames at startup. Valid login credentials create a session and redirect
-to `/setup`; that page requires login. From setup, users can create a game or
-join one by its ID. Both actions add the signed-in user as a player and open the
-game page. The default session store is in-memory and is intended for local
-development, not production. Set a strong `SESSION_SECRET` in `.env`. Password
-recovery still needs to be implemented.
+to `/setup`; that page requires login. From setup, users can create a Standard
+or Master game, or join one by its ID. In Standard mode, the judge rotates each
+round. In Master mode, the room creator judges every round. Both creation and
+joining add the signed-in user as a player and open the game page. The default
+session store is in-memory and is intended for local development, not
+production. Set a strong `SESSION_SECRET` in `.env`. Password recovery still
+needs to be implemented.
+
+The pages use Bootstrap 5 styles from jsDelivr, with application-specific
+colors and card styling in `public/styles.css`.
 
 ## Game API
 
@@ -86,12 +91,30 @@ join order. Each round, the judge sees a green prompt and every other player
 submits one red card from their hand. The judge selects the winning red card
 without seeing who submitted it. The winner earns one point; the next round
 deals a replacement red card and rotates the judge. Green prompts are not
-repeated until every green card has been used in that game. The first player
-to ten points wins.
+repeated until every green card has been used in that game. Games have no
+score-based end condition; players keep playing until someone buys the Win item.
 
-The store sells a one-use Triple or Nothing token for one point. A player can
-buy it before submitting and choose to use it for that round. If that submitted
-card wins, they earn three points instead of one; otherwise the token is lost.
+The store sells one-use Triple or Nothing and Reverse tokens. Triple or Nothing
+costs one point; a player can use it with a submission to earn three points if
+that card wins, otherwise the token is lost. Reverse costs two points; using it
+with a submission reverses the judge rotation direction for following rounds,
+even if that player does not win. Multiple Reverse tokens used in the same round
+cancel in pairs. Reverse is available in Standard games, not Master games where
+the creator remains judge every round.
+Skip costs three points and can be used at any time during a Standard round to
+make another non-judge player sit out. If that player already submitted, their
+card returns to their hand. The judge may also use Skip. If every non-judge
+player is skipped, the judge ends the round without a winner and play continues.
+A custom-card item costs five points and lets a player choose red or green and
+write up to 160 characters of card text. Custom cards are added to the shared
+card library. A red card is also added to the buyer's hand; a green card is
+queued as the next prompt in that game. The custom-card item is available in
+both Standard and Master games.
+A hand-size upgrade costs three points, permanently increases the buyer's red
+card hand capacity by one for the current game, and deals one extra red card
+immediately. Later round refills maintain the upgraded hand size. The Win item
+costs ten points and immediately ends the game with the buyer as the winner. Any
+player, including the judge, can buy it during an active game.
 
 For example, create a game by sending `POST /api/games` with:
 
