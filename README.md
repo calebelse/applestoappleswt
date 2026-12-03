@@ -1,18 +1,22 @@
 # applestoappleswt
 
-This is a basic Apples to Apples game where you can spend green cards to get
-power-ups such as Double or Nothing.
+This is a multiplayer Apples to Apples game. Players submit red cards to match
+green prompts, earn points, and spend points on store items during a game.
 
 ## Getting started
 
-1. Install [Node.js](https://nodejs.org/) and start a Neo4j database, either locally or through Neo4j Aura.
+1. Install [Node.js](https://nodejs.org/) and create a Neo4j database, either
+   locally or through Neo4j Aura.
 2. In a terminal, go to the project folder and install dependencies:
 
    ```bash
    npm install
    ```
 
-3. Copy `.env.example` to `.env` and set the connection URI, username, and password for your Neo4j database. In PowerShell:
+3. Copy `.env.example` to `.env` and set `NEO4J_URI`, `NEO4J_USERNAME`, and
+   `NEO4J_PASSWORD` for your database. Set `NEO4J_DATABASE` if your database
+   name is not `neo4j`; set a strong `SESSION_SECRET` to sign session cookies.
+   In PowerShell:
 
    ```powershell
    Copy-Item .env.example .env
@@ -28,10 +32,31 @@ power-ups such as Double or Nothing.
 
 To stop the server, press `Ctrl+C` in the terminal.
 
+## Deploy the playable app
+
+GitHub Pages can host static files, but it cannot run this app's Express server,
+render its EJS templates, or connect to Neo4j. Deploy the full app to a Node.js
+host instead. This repository includes a Render Blueprint in `render.yaml`.
+
+1. Create a Neo4j Aura database and have its connection URI, username, and
+   password ready. Configure Aura to allow connections from your app host.
+2. In Render, create a new Blueprint from this GitHub repository and apply the
+   `render.yaml` configuration.
+3. In the Render service's environment settings, provide `NEO4J_URI`,
+   `NEO4J_USERNAME`, and `NEO4J_PASSWORD`. Render generates `SESSION_SECRET`;
+   keep it secret and do not commit credentials.
+4. Once deployed, run `npm run generate:cards` once with the Aura connection
+   settings in your local `.env` to seed the shared card library.
+5. Open the Render service URL to use the game.
+
+The app currently uses Express's in-memory session store. Sessions are cleared
+when the service restarts or redeploys, so this setup is suitable for trying
+the app but should use a persistent session store before production use.
+
 ## Generate the shared card library
 
 With Neo4j running and its connection settings configured in `.env`, generate
-144 original red cards (single words and phrases) and 144 green cards (each
+up to 144 red cards (single words and phrases) and 144 green cards (each
 exactly one word):
 
 ```bash
@@ -45,20 +70,21 @@ npm run generate:cards -- --count 30
 ```
 
 The script saves cards as `CardTemplate` nodes in Neo4j. It is safe to run
-again: existing cards are matched instead of duplicated. It replaces the
-previously generated seed cards, including multi-word green cards. The
-generated deck is capped at 144 cards of each type.
+again: existing cards are matched instead of duplicated. It removes the
+previously generated legacy seed cards, including multi-word green cards, but
+leaves custom cards intact. The generated deck is capped at 144 cards of each
+type.
 
 The EJS page templates are in `pages/`. Account registration creates a `User`
-node with a scrypt password hash. The server creates a uniqueness constraint
-for usernames at startup. Valid login credentials create a session and redirect
-to `/setup`; that page requires login. From setup, users can create a Standard
+node with a scrypt password hash. At startup, the server verifies its Neo4j
+connection and ensures the required uniqueness constraints. Valid login
+credentials create a session and redirect to `/setup`; that page requires
+login. From setup, users can create a Standard
 or Master game, or join one by its ID. In Standard mode, the judge rotates each
 round. In Master mode, the room creator judges every round. Both creation and
 joining add the signed-in user as a player and open the game page. The default
 session store is in-memory and is intended for local development, not
-production. Set a strong `SESSION_SECRET` in `.env`. Password recovery still
-needs to be implemented.
+production. Password recovery still needs to be implemented.
 
 The pages use Bootstrap 5 styles from jsDelivr, with application-specific
 colors and card styling in `public/styles.css`.
@@ -87,10 +113,10 @@ to the game page.
 The creator starts a game after at least one other player joins. Each player
 gets seven red cards, with no duplicate card text among the cards currently
 held in the same game. The judge order starts with the creator and follows
-join order. Each round, the judge sees a green prompt and every other player
-submits one red card from their hand. The judge selects the winning red card
-without seeing who submitted it. The winner earns one point; the next round
-deals a replacement red card and rotates the judge. Green prompts are not
+join order. Each round, the judge sees a green prompt and every other eligible
+player submits one red card from their hand. The judge selects the winning red
+card without seeing who submitted it. The winner earns one point; the next
+round deals replacement red cards and rotates the judge. Green prompts are not
 repeated until every green card has been used in that game. Games have no
 score-based end condition; players keep playing until someone buys the Win item.
 
